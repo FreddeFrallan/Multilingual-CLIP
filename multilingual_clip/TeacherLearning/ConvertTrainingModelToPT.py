@@ -1,4 +1,7 @@
-import TrainingModel
+try:
+    from . import TrainingModel
+except ImportError:
+    import TrainingModel
 import transformers
 import pickle
 
@@ -18,12 +21,14 @@ def splitAndStoreTFModelToDisk(transformerBase, weightsPath, visualDimensionSpac
 
     tokenizer = transformers.AutoTokenizer.from_pretrained(transformerBase)
     model = TrainingModel.SentenceModelWithLinearTransformation(transformerBase, visualDimensionSpace)
+    if not model.postTransformation.built:
+        model.postTransformation.build((None, model.transformer.config.hidden_size))
     model.load_weights(weightsPath).expect_partial()
 
     tokenizer.save_pretrained(saveNameBase + '-Tokenizer')
     model.transformer.save_pretrained(saveNameBase + '-Transformer')
     linearWeights = model.postTransformation.get_weights()
-    print("Saving Linear Weights into pickle file.", linearWeights.shape)
+    print("Saving Linear Weights into pickle file.", [w.shape for w in linearWeights])
 
     with open('{}-Linear-Weights.pkl'.format(saveNameBase), 'wb') as fp:
         pickle.dump(linearWeights, fp)
