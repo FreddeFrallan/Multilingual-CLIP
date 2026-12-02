@@ -13,7 +13,7 @@ class MultilingualCLIP(transformers.PreTrainedModel):
                                                     out_features=config.numDims)
 
     def forward(self, txt, tokenizer):
-        txt_tok = tokenizer(txt, padding=True, return_tensors='pt')
+        txt_tok = tokenizer(txt, padding=True, truncation=True, return_tensors='pt')
         embs = self.transformer(**txt_tok)[0]
         att = txt_tok['attention_mask']
         embs = (embs * att.unsqueeze(2)).sum(dim=1) / att.sum(dim=1)[:, None]
